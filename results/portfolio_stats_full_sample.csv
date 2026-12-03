@@ -1,0 +1,4 @@
+,expected_return,volatility,sharpe
+Equal weight,0.4697,0.4299,0.9996
+Minimum variance,-0.0007,0.0672,-0.6060
+Maximum Sharpe,0.3537,0.2102,1.4925

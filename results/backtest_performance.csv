@@ -1,0 +1,5 @@
+strategy,train_return,train_volatility,train_sharpe,test_return,test_volatility,test_sharpe,test_cagr,test_total_return,test_max_drawdown
+Equal weight,0.6094,0.4582,1.2428,0.2929,0.3921,0.6449,0.2436,0.5082,-0.2997
+Minimum variance,-0.0036,0.0765,-0.5703,0.0351,0.0576,-0.0850,0.0340,0.0650,-0.1059
+Maximum Sharpe,0.5300,0.2287,2.1423,0.2144,0.2490,0.7006,0.2016,0.4135,-0.2200
+MSCI World only,0.1284,0.1507,0.5865,0.1489,0.1444,0.7546,0.1484,0.2980,-0.1486
