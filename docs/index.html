@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can maths build a better thematic portfolio?</title>
+  <meta name="description" content="Project Advanced Mathematics, VUB: mean-variance optimisation of a thematic portfolio (semiconductors, defense, quantum computing) and an out-of-sample test.">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Icon set: one symbol per theme -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 19.5 5.5V11c0 4.8-3.2 8.6-7.5 10.5C7.7 19.6 4.5 15.8 4.5 11V5.5Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+</svg>
+
+<nav aria-label="Sections">
+  <ul>
+    <li><a href="#question">Question</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#analysis1">1 Risk &amp; correlation</a></li>
+    <li><a href="#analysis2">2 Optimisation</a></li>
+    <li><a href="#analysis3">3 Backtest</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+    <li><a href="#limits">Limitations</a></li>
+  </ul>
+</nav>
+
+<header>
+  <div class="hero">
+    <div class="hero-text">
+      <p class="kicker">Project Advanced Mathematics &middot; VUB 2026-2027 &middot; Koen Hanegreefs</p>
+      <h1>Can maths build a better thematic portfolio?</h1>
+      <p class="lead">I invest in semiconductors, defense and quantum computing. I used linear algebra and
+        optimisation in Python to find the "best" mix of ten assets, and then checked whether that
+        mix would really have worked.</p>
+    </div>
+
+    <div class="chip-wrap">
+      <svg class="chip" viewBox="0 0 560 460" role="img" aria-labelledby="chipTitle">
+        <title id="chipTitle">The ten assets drawn as a chip floorplan: Semiconductors (SMH, NVDA, ASML), Quantum (IONQ, RGTI, QBTS), Core (URTH, IEF, GLD) and Defense (ITA).</title>
+        <defs>
+          <linearGradient id="pkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2231"/><stop offset="1" stop-color="#121722"/></linearGradient>
+          <linearGradient id="die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2435"/><stop offset="1" stop-color="#0f141d"/></linearGradient>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a98cff" stop-opacity=".12"/><stop offset=".5" stop-color="#2ed3a0" stop-opacity=".03"/><stop offset="1" stop-color="#f2b84b" stop-opacity=".12"/></linearGradient>
+          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#fff" stroke-opacity=".04"/></pattern>
+          <pattern id="pinV" width="22" height="28" patternUnits="userSpaceOnUse"><rect y="9" width="22" height="10" fill="#8f98ab"/><rect y="9" width="22" height="2" fill="#c9d0dd"/></pattern>
+          <pattern id="pinH" width="28" height="22" patternUnits="userSpaceOnUse"><rect x="9" width="10" height="22" fill="#8f98ab"/><rect x="9" width="2" height="22" fill="#c9d0dd"/></pattern>
+          <pattern id="wireV" width="10" height="28" patternUnits="userSpaceOnUse"><rect y="13.4" width="10" height="1.2" fill="#d8b46a" fill-opacity=".45"/></pattern>
+          <pattern id="wireH" width="28" height="10" patternUnits="userSpaceOnUse"><rect x="13.4" width="1.2" height="10" fill="#d8b46a" fill-opacity=".45"/></pattern>
+          <pattern id="padV" width="8" height="28" patternUnits="userSpaceOnUse"><rect y="11" width="8" height="6" fill="#c9d0dd" fill-opacity=".5"/></pattern>
+          <pattern id="padH" width="28" height="8" patternUnits="userSpaceOnUse"><rect x="11" width="6" height="8" fill="#c9d0dd" fill-opacity=".5"/></pattern>
+          <pattern id="cells" x="128" y="156" width="14" height="11" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" rx="1" fill="#f2b84b" fill-opacity=".18"/><rect x="10" y="1" width="3" height="8" rx="1" fill="#f2b84b" fill-opacity=".09"/></pattern>
+        </defs>
+
+        <!-- package, pins and bond wires -->
+        <rect x="60" y="40" width="440" height="380" rx="18" fill="url(#pkg)" stroke="#2a3346"/>
+        <rect x="38" y="92" width="22" height="276" fill="url(#pinV)"/>
+        <rect x="500" y="92" width="22" height="276" fill="url(#pinV)"/>
+        <rect x="112" y="18" width="336" height="22" fill="url(#pinH)"/>
+        <rect x="112" y="420" width="336" height="22" fill="url(#pinH)"/>
+        <rect x="60" y="92" width="40" height="276" fill="url(#wireV)"/>
+        <rect x="460" y="92" width="40" height="276" fill="url(#wireV)"/>
+        <rect x="112" y="40" width="336" height="40" fill="url(#wireH)"/>
+        <rect x="112" y="380" width="336" height="40" fill="url(#wireH)"/>
+        <circle cx="82" cy="62" r="6" fill="none" stroke="#8f98ab" stroke-width="1.5"/>
+
+        <!-- silicon die -->
+        <rect x="100" y="80" width="360" height="300" rx="8" fill="url(#die)" stroke="#36415a"/>
+        <rect x="100" y="80" width="360" height="300" rx="8" fill="url(#grid)"/>
+        <rect x="100" y="80" width="360" height="300" rx="8" fill="url(#sheen)"/>
+        <rect x="102" y="92" width="8" height="276" fill="url(#padV)"/>
+        <rect x="450" y="92" width="8" height="276" fill="url(#padV)"/>
+        <rect x="112" y="82" width="336" height="8" fill="url(#padH)"/>
+        <rect x="112" y="370" width="336" height="8" fill="url(#padH)"/>
+
+        <!-- floorplan: one block per theme -->
+        <g class="blk semi">
+          <rect x="116" y="96" width="200" height="150" rx="6"/>
+          <rect x="128" y="156" width="176" height="77" fill="url(#cells)"/>
+          <text x="130" y="122" class="bn">Semiconductors</text>
+          <text x="130" y="144" class="bt">SMH · NVDA · ASML</text>
+        </g>
+        <g class="blk qtm">
+          <rect x="328" y="96" width="116" height="150" rx="6"/>
+          <text x="340" y="122" class="bn">Quantum</text>
+          <text x="340" y="146" class="bt">IONQ</text>
+          <text x="340" y="166" class="bt">RGTI</text>
+          <text x="340" y="186" class="bt">QBTS</text>
+          <use href="#i-atom" x="398" y="198" width="36" height="36"/>
+        </g>
+        <g class="blk core">
+          <rect x="116" y="258" width="200" height="106" rx="6"/>
+          <text x="130" y="284" class="bn">Core</text>
+          <text x="130" y="306" class="bt">URTH · IEF · GLD</text>
+          <use href="#i-globe" x="266" y="316" width="38" height="38"/>
+        </g>
+        <g class="blk def">
+          <rect x="328" y="258" width="116" height="106" rx="6"/>
+          <text x="340" y="284" class="bn">Defense</text>
+          <text x="340" y="306" class="bt">ITA</text>
+          <use href="#i-shield" x="400" y="318" width="34" height="34"/>
+        </g>
+
+        <!-- signal traces from pins into each block -->
+        <g class="traces">
+          <path class="semi" d="M38 154H116"/><path class="semi" d="M294 18V96"/>
+          <path class="qtm" d="M522 126H444"/><path class="qtm" d="M406 18V96"/>
+          <path class="core" d="M38 322H116"/><path class="core" d="M182 442V364"/>
+          <path class="def" d="M522 294H444"/><path class="def" d="M406 442V364"/>
+          <path class="semi pulse" pathLength="100" d="M38 154H116"/>
+          <path class="semi pulse" pathLength="100" d="M294 18V96" style="animation-delay:-1.3s"/>
+          <path class="qtm pulse" pathLength="100" d="M522 126H444" style="animation-delay:-0.6s"/>
+          <path class="qtm pulse" pathLength="100" d="M406 18V96" style="animation-delay:-2.1s"/>
+          <path class="core pulse" pathLength="100" d="M38 322H116" style="animation-delay:-1.8s"/>
+          <path class="core pulse" pathLength="100" d="M182 442V364" style="animation-delay:-0.9s"/>
+          <path class="def pulse" pathLength="100" d="M522 294H444" style="animation-delay:-2.4s"/>
+          <path class="def pulse" pathLength="100" d="M406 442V364" style="animation-delay:-0.3s"/>
+          <circle class="semi" cx="116" cy="154" r="3.5"/><circle class="semi" cx="294" cy="96" r="3.5"/>
+          <circle class="qtm" cx="444" cy="126" r="3.5"/><circle class="qtm" cx="406" cy="96" r="3.5"/>
+          <circle class="core" cx="116" cy="322" r="3.5"/><circle class="core" cx="182" cy="364" r="3.5"/>
+          <circle class="def" cx="444" cy="294" r="3.5"/><circle class="def" cx="406" cy="364" r="3.5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="number">10 &times; 222</div><div class="label">assets &times; weekly returns, Aug 2022 to Nov 2026</div></div>
+    <div class="tile"><div class="number">1.49</div><div class="label">Sharpe ratio of the optimal portfolio in hindsight (equal weights: 1.00)</div></div>
+    <div class="tile"><div class="number">2.14 &rarr; 0.70</div><div class="label">Sharpe ratio promised in training vs delivered out of sample</div></div>
+    <div class="tile"><div class="number">0.75</div><div class="label">out-of-sample Sharpe ratio of simply holding the world ETF</div></div>
+  </div>
+</header>
+
+<main>
+
+<section id="question">
+  <p class="step">Step 1 &middot; The question</p>
+  <h2>Position sizes by feel, or by formula?</h2>
+  <p>My portfolio is built around themes I believe in. What I never had was a rule for <em>how much</em>
+    to put in each one. Modern portfolio theory (Harry Markowitz, 1952) says the answer is a
+    mathematical optimisation problem: choose the weights that give the lowest risk for the return
+    you want.</p>
+  <p class="question"><strong>Research question.</strong> Does mean-variance optimisation give a better
+    risk-adjusted portfolio of my thematic assets than simply giving every asset the same weight,
+    and does the advantage survive on data the optimiser has never seen?</p>
+  <p>"Risk-adjusted" is measured with the <strong>Sharpe ratio</strong>: the return above the risk-free
+    rate, per unit of volatility.</p>
+  <div class="formula">Sharpe = (&mu;<sub>p</sub> &minus; r<sub>f</sub>) / &sigma;<sub>p</sub>
+    <span class="where">&mu;<sub>p</sub> = average yearly return of the portfolio, &sigma;<sub>p</sub> = its yearly volatility (standard deviation), r<sub>f</sub> = 4 % risk-free rate</span></div>
+</section>
+
+<section id="data">
+  <p class="step">Step 2 &middot; The data</p>
+  <h2>Ten assets, four themes, 223 weeks</h2>
+  <p>I downloaded weekly closing prices from the historical data service of Interactive Brokers on
+    16 November 2026. The sample runs from the week ending 12 August 2022, the first week in which all
+    ten assets trade, to 13 November 2026. Prices are in US dollar and adjusted for stock splits;
+    dividends and bond coupons are not included.</p>
+
+  <h3>Four themes, ten assets</h3>
+  <div class="themes">
+    <article class="theme core">
+      <svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>
+      <h4>Core</h4>
+      <p class="tick">URTH · IEF · GLD</p>
+      <p class="desc">World equities, US Treasuries and gold: the ballast of the portfolio.</p>
+      <div class="vol"><div class="track"><span style="left:3.7%;width:5.6%"></span></div><p>Volatility 7.0 to 17.7 %</p></div>
+    </article>
+    <article class="theme semi">
+      <svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg>
+      <h4>Semiconductors</h4>
+      <p class="tick">SMH · NVDA · ASML</p>
+      <p class="desc">The whole chip industry in one ETF, the leading AI chip designer and the only maker of EUV lithography machines.</p>
+      <div class="vol"><div class="track"><span style="left:17.9%;width:6.6%"></span></div><p>Volatility 34.0 to 46.5 %</p></div>
+    </article>
+    <article class="theme def">
+      <svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>
+      <h4>Defense</h4>
+      <p class="tick">ITA</p>
+      <p class="desc">US aerospace and defense companies in one ETF.</p>
+      <div class="vol"><div class="track"><span style="left:10.6%;width:0"></span></div><p>Volatility 20.2 %</p></div>
+    </article>
+    <article class="theme qtm">
+      <svg class="ico" aria-hidden="true"><use href="#i-atom"/></svg>
+      <h4>Quantum</h4>
+      <p class="tick">IONQ · RGTI · QBTS</p>
+      <p class="desc">Three young quantum computing companies, each betting on a different hardware approach.</p>
+      <div class="vol"><div class="track"><span style="left:51.3%;width:45.6%"></span></div><p>Volatility 97.5 to 184.2 %</p></div>
+    </article>
+  </div>
+  <p class="note">Bars show the range of annual volatility within each theme, on one scale from 0 to 190 %.</p>
+
+  <p>From prices I compute simple weekly returns, and I annualise by multiplying the mean by 52 and
+    the standard deviation by &radic;52.</p>
+  <div class="formula">r<sub>t</sub> = P<sub>t</sub> / P<sub>t&minus;1</sub> &minus; 1
+    <span class="where">P<sub>t</sub> = closing price at the end of week t</span></div>
+
+  <div class="table-wrap">
+  <table>
+    <caption>Risk and return per asset over the full sample (annualised, price returns)</caption>
+    <thead><tr><th>Asset</th><th class="left">Theme</th><th>Mean return</th><th>Volatility</th><th>Sharpe</th><th>Compound growth</th><th>Worst drawdown</th></tr></thead>
+    <tbody>
+      <tr><td>URTH &middot; MSCI World ETF</td><td class="left"><span class="pill core">Core</span></td><td>13.7 %</td><td>14.8 %</td><td>0.66</td><td>13.5 %</td><td>&minus;14.9 %</td></tr>
+      <tr><td>IEF &middot; US Treasury bonds</td><td class="left"><span class="pill core">Core</span></td><td>&minus;3.1 %</td><td>7.0 %</td><td>&minus;1.00</td><td>&minus;3.2 %</td><td>&minus;13.1 %</td></tr>
+      <tr><td>GLD &middot; Gold</td><td class="left"><span class="pill core">Core</span></td><td>19.2 %</td><td>17.7 %</td><td>0.86</td><td>19.2 %</td><td>&minus;26.5 %</td></tr>
+      <tr><td>SMH &middot; Semiconductor ETF</td><td class="left"><span class="pill semi">Semiconductors</span></td><td>38.1 %</td><td>34.0 %</td><td>1.00</td><td>38.1 %</td><td>&minus;34.1 %</td></tr>
+      <tr><td>NVDA &middot; NVIDIA</td><td class="left"><span class="pill semi">Semiconductors</span></td><td>61.5 %</td><td>46.5 %</td><td>1.24</td><td>66.0 %</td><td>&minus;37.1 %</td></tr>
+      <tr><td>ASML &middot; ASML Holding</td><td class="left"><span class="pill semi">Semiconductors</span></td><td>30.6 %</td><td>40.7 %</td><td>0.65</td><td>25.0 %</td><td>&minus;44.2 %</td></tr>
+      <tr><td>ITA &middot; Defense ETF</td><td class="left"><span class="pill def">Defense</span></td><td>18.2 %</td><td>20.2 %</td><td>0.70</td><td>17.5 %</td><td>&minus;20.1 %</td></tr>
+      <tr><td>IONQ &middot; IonQ</td><td class="left"><span class="pill qtm">Quantum</span></td><td>79.5 %</td><td>97.5 %</td><td>0.77</td><td>43.3 %</td><td>&minus;65.0 %</td></tr>
+      <tr><td>RGTI &middot; Rigetti Computing</td><td class="left"><span class="pill qtm">Quantum</span></td><td>99.9 %</td><td>139.2 %</td><td>0.69</td><td>17.5 %</td><td>&minus;91.8 %</td></tr>
+      <tr><td>QBTS &middot; D-Wave Quantum</td><td class="left"><span class="pill qtm">Quantum</span></td><td>112.1 %</td><td>184.2 %</td><td>0.59</td><td>&minus;2.9 %</td><td>&minus;95.5 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>One line in this table already taught me something. D-Wave has the <em>highest</em> average weekly
+    return of all ten assets (112 % a year), yet an investor who held it for the whole period
+    <em>lost</em> 2.9 % a year. Extreme volatility destroys compound growth: after a loss of 50 % you
+    need a gain of 100 % to get back to where you started.</p>
+</section>
+
+<section id="analysis1">
+  <p class="step">Step 3 &middot; Analysis 1</p>
+  <h2>How much diversification do my themes really give?</h2>
+  <p>Diversification only works when assets do not move together. I measured this with the
+    <strong>correlation matrix</strong> of the weekly returns: a 10 &times; 10 table in which every number
+    lies between &minus;1 (always opposite) and +1 (always together).</p>
+
+  <figure class="narrow">
+    <img src="img/fig1_correlation_heatmap.png" alt="Heatmap of the correlation matrix of weekly returns for the ten assets. Correlations among the world ETF, semiconductors and defense are between 0.5 and 0.8; bonds and gold are close to zero with everything.">
+    <figcaption>Figure 1. Correlation of weekly returns. The average correlation between two different assets is 0.31.</figcaption>
+  </figure>
+
+  <p>The world ETF, the three semiconductor positions and defense form one red block: their
+    correlations are between 0.34 and 0.81. The three quantum stocks form a second block
+    (0.46 to 0.68). Only the bond ETF and gold are close to zero with everything else.</p>
+
+  <h3>Eigenvalues: how many independent risks are there?</h3>
+  <p>To summarise 45 correlations in a few numbers I computed the <strong>eigenvalues and
+    eigenvectors</strong> of the correlation matrix (this is called principal component analysis).
+    Each eigenvector is a combination of assets that moves independently of the others; its
+    eigenvalue tells how much of the total variation it explains.</p>
+  <div class="formula">C v = &lambda; v
+    <span class="where">C = correlation matrix, v = eigenvector (a "risk factor"), &lambda; = eigenvalue. The ten eigenvalues add up to 10, so &lambda; / 10 is the share of variance explained.</span></div>
+
+  <figure>
+    <img src="img/fig2_pca.png" alt="Left: bar chart of the share of variance explained by each of the ten principal components, 42, 16 and 12 percent for the first three. Right: loadings of the ten assets on the first two components.">
+    <figcaption>Figure 2. Left: share of the total variance explained by each eigenvector. Right: the weights of the assets in the first two eigenvectors.</figcaption>
+  </figure>
+
+  <p><strong>Interpretation.</strong> The first eigenvector explains 42 % of everything. All ten assets
+    have a positive weight in it, so it is the general "market" direction: when it falls, my whole
+    portfolio falls. The second (16 %) separates the quantum stocks from the rest, and the third (12 %)
+    is bonds and gold. Together three factors explain 70 % of the variation of ten assets. Ten
+    positions in my themes are, in terms of risk, closer to three.</p>
+</section>
+
+<section id="analysis2">
+  <p class="step">Step 3 &middot; Analysis 2</p>
+  <h2>The optimal portfolio in hindsight</h2>
+  <p>A portfolio is a vector of weights <em>w</em> that add up to 1. With the vector of mean returns
+    &mu; and the covariance matrix &Sigma; of the ten assets, its return and risk are:</p>
+  <div class="formula">&mu;<sub>p</sub> = w<sup>T</sup>&mu; &nbsp;&nbsp;&nbsp; &sigma;<sub>p</sub><sup>2</sup> = w<sup>T</sup>&Sigma; w
+    <span class="where">the return is a weighted average; the variance is a quadratic form that includes every pair of covariances</span></div>
+  <p>Markowitz optimisation looks for the weights with the smallest variance for a chosen return:</p>
+  <div class="formula">minimise w<sup>T</sup>&Sigma; w &nbsp; subject to &nbsp; w<sup>T</sup>&mu; = m, &nbsp; w<sup>T</sup>1 = 1 &nbsp; (and w &ge; 0 if short selling is not allowed)</div>
+  <p>Without the condition w &ge; 0 this can be solved exactly with <strong>Lagrange multipliers</strong>;
+    the solution only needs two linear systems (&Sigma;x = 1 and &Sigma;x = &mu;). With the condition, which is
+    my real situation, I let Python solve it numerically (SLSQP algorithm in SciPy). Repeating this
+    for many target returns <em>m</em> draws the <strong>efficient frontier</strong>. As a sanity check I
+    also generated 20 000 random portfolios (Monte Carlo).</p>
+
+  <figure>
+    <img src="img/fig3_efficient_frontier.png" alt="Scatter plot of risk against expected return with 20 000 random portfolios, the long-only efficient frontier, the frontier with short selling, the capital market line, and markers for the equal-weight, minimum-variance and maximum-Sharpe portfolios.">
+    <figcaption>Figure 3. Every blue dot is a random portfolio. The black curve is the efficient frontier: no portfolio without short selling lies above it. The green line starts at the risk-free rate and touches the frontier at the maximum-Sharpe portfolio.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+  <table>
+    <caption>Three portfolios on the full sample (Aug 2022 to Nov 2026)</caption>
+    <thead><tr><th>Portfolio</th><th>Expected return</th><th>Volatility</th><th>Sharpe</th><th class="left">Main weights</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="background:#2a78d6"></span>Equal weight</td><td>47.0 %</td><td>43.0 %</td><td>1.00</td><td class="left">10 % in each asset</td></tr>
+      <tr><td><span class="dot" style="background:#eb6834"></span>Minimum variance</td><td>&minus;0.1 %</td><td>6.7 %</td><td>&minus;0.61</td><td class="left">IEF 85 %, URTH 9 %, GLD 3 %, ITA 3 %</td></tr>
+      <tr><td><span class="dot" style="background:#1baf7a"></span>Maximum Sharpe</td><td>35.4 %</td><td>21.0 %</td><td>1.49</td><td class="left">GLD 56 %, NVDA 31 %, ITA 9 %, RGTI 3 %, IONQ 2 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <img src="img/fig4_optimal_weights.png" alt="Grouped bar chart of the weights of the ten assets in the equal-weight, minimum-variance and maximum-Sharpe portfolios.">
+    <figcaption>Figure 4. Weights of the three portfolios. The optimiser gives most assets a weight of zero.</figcaption>
+  </figure>
+
+  <p><strong>Interpretation.</strong> In hindsight the optimiser clearly beats equal weights: the Sharpe
+    ratio rises from 1.00 to 1.49, with half the volatility (21 % instead of 43 %). None
+    of the 20 000 random portfolios reaches 1.49 (the best one has 1.43), which confirms that the
+    solver found the true optimum. But look at <em>what</em> it buys: more than half in gold, a third
+    in NVIDIA and nothing in the world ETF, the semiconductor ETF or ASML. It simply loads up on
+    whatever had the best past numbers. The minimum-variance portfolio shows the opposite problem:
+    it is 85 % bonds, the calmest asset, and it earned nothing.</p>
+</section>
+
+<section id="analysis3">
+  <p class="step">Step 3 &middot; Analysis 3</p>
+  <h2>The honest test: does it work on unseen data?</h2>
+  <p>Analysis 2 cheats: it uses returns that an investor could not know in advance. So I split the
+    data in two. I computed the weights using only the <strong>training period</strong> (Aug 2022 to
+    27 Dec 2024, 124 weeks) and then measured what those fixed weights did in the
+    <strong>test period</strong> (3 Jan 2025 to 13 Nov 2026, 98 weeks).</p>
+
+  <figure>
+    <img src="img/fig5_backtest.png" alt="Left: line chart of the value of 100 invested at the end of December 2024 in four strategies; equal weight ends at 151, maximum Sharpe at 141, MSCI World only at 130 and minimum variance at 107. Right: bar chart comparing the Sharpe ratio in the training period with the Sharpe ratio in the test period for each strategy.">
+    <figcaption>Figure 5. Left: growth of 100 in the test period. Right: the Sharpe ratio each strategy had in the training period (grey) against what it delivered afterwards (colour).</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+  <table>
+    <caption>Out-of-sample results, 3 Jan 2025 to 13 Nov 2026 (weights fixed on 27 Dec 2024, rebalanced weekly)</caption>
+    <thead><tr><th>Strategy</th><th>Sharpe promised</th><th>Sharpe delivered</th><th>Return p.a.</th><th>Volatility</th><th>Value of 100</th><th>Worst drawdown</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="background:#2a78d6"></span>Equal weight</td><td>1.24</td><td>0.64</td><td>29.3 %</td><td>39.2 %</td><td>151</td><td>&minus;30.0 %</td></tr>
+      <tr><td><span class="dot" style="background:#eb6834"></span>Minimum variance</td><td>&minus;0.57</td><td>&minus;0.09</td><td>3.5 %</td><td>5.8 %</td><td>107</td><td>&minus;10.6 %</td></tr>
+      <tr><td><span class="dot" style="background:#1baf7a"></span>Maximum Sharpe</td><td>2.14</td><td>0.70</td><td>21.4 %</td><td>24.9 %</td><td>141</td><td>&minus;22.0 %</td></tr>
+      <tr><td><span class="dot" style="background:#52514e"></span>MSCI World only</td><td>0.59</td><td>0.75</td><td>14.9 %</td><td>14.4 %</td><td>130</td><td>&minus;14.9 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><strong>Interpretation.</strong> The maximum-Sharpe portfolio promised 2.14 and delivered 0.70,
+    one third of the promise. Its Sharpe ratio was still slightly above that of equal weights (0.70 against 0.64) because it
+    took much less risk, but the boring world ETF had the best risk-adjusted result of all (0.75).</p>
+  <p>Why? The optimiser's two inputs behaved very differently. <strong>Risk was predictable:</strong> the
+    maximum-Sharpe portfolio was expected to have 22.9 % volatility and had 24.9 %.
+    <strong>Return was not:</strong> NVIDIA averaged +96 % a year in the training period and +18 % a year
+    in the test period. The optimiser trusted the +96 % and put a third of the portfolio there.
+    Small errors in &mu; are magnified into large errors in the weights; this is known as
+    estimation error.</p>
+</section>
+
+<section id="conclusion">
+  <p class="step">Step 5 &middot; Conclusion</p>
+  <h2>What I take away for my own portfolio</h2>
+  <p class="question answer"><strong>Answer.</strong> Yes in hindsight, hardly in practice. Optimisation
+    improved the Sharpe ratio from 1.00 to 1.49 on past data, but on unseen data the advantage
+    shrank to 0.70 against 0.64, and a single world ETF did better than both.</p>
+  <ul>
+    <li><strong>Use the maths for risk, not for return forecasts.</strong> Volatilities and correlations
+      were stable from one period to the next; average returns were not.</li>
+    <li><strong>My themes are one bet more than I thought.</strong> Semiconductors, defense and the world
+      ETF share one risk factor. Real diversification came from gold and, to a lesser extent, bonds.</li>
+    <li><strong>Size volatile positions small.</strong> The quantum stocks have volatilities of 98 to 184 %.
+      Both optimisers gave them almost no weight, and the 30 % drawdown of the equal-weight portfolio
+      came mostly from them.</li>
+    <li><strong>A diversified core is hard to beat.</strong> After adjusting for risk, the world ETF won
+      the out-of-sample test.</li>
+  </ul>
+</section>
+
+<section id="limits">
+  <p class="step">Limitations</p>
+  <h2>What this project cannot tell</h2>
+  <ul>
+    <li><strong>Price returns only.</strong> Dividends and coupons are missing. This mainly hurts the bond
+      ETF, which paid about 4 % of its price in the last twelve months of the sample.</li>
+    <li><strong>A short and special period.</strong> Four years that contain an AI boom, a quantum
+      rally and rising bond yields. One train/test split is one experiment, not a law.</li>
+    <li><strong>US dollar.</strong> I am a euro investor; currency risk is not modelled.</li>
+    <li><strong>No costs or taxes.</strong> The backtest rebalances every week for free.</li>
+    <li><strong>Volatility is not the whole story of risk.</strong> The model treats gains and losses
+      symmetrically and assumes that the past mean and covariance describe the future.</li>
+  </ul>
+  <h3>Reproduce it</h3>
+  <p>All data, code and figures are in the public repository:
+    <a href="https://github.com/Fomural/thematic-portfolio-optimisation">github.com/Fomural/thematic-portfolio-optimisation</a>.
+    Running <code>python run_all.py</code> rebuilds every number and figure on this page.
+    The figures are also available as PDF in the <code>figures/</code> folder.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Koen Hanegreefs &middot; Project Advanced Mathematics for Business and Technology &middot; Vrije Universiteit Brussel, 2026-2027.<br>
+    Data: Interactive Brokers historical market data. Built with Python (pandas, NumPy, SciPy, Matplotlib) and plain HTML and CSS.
+    AI tools were used as allowed by the assignment. This is a study project, not investment advice.</p>
+</footer>
+
+</body>
+</html>
